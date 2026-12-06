@@ -1,31 +1,17 @@
-import { NavLink } from "react-router"
-export const NavBar = (
-    {isOpen = false}
-)=>{
-    return (
-        <nav className={isOpen ? "open": ""}>
-                <ul>
-                    <li><NavLink to="/">Home</NavLink></li>
-                    <li><NavLink to="/my-collection">My Collection</NavLink></li>
-                    <li><NavLink to="/about-me">About</NavLink></li>
-                </ul>
-        </nav>
-    )
-}
+import { Grid2X2, Bookmark } from 'lucide-react';
+import { NavLink, useMatch } from 'react-router';
 
-export const HamburgerBtn = (
-    {
-        onClickHandler = ()=>{}
-    }
-)=>{
-    return (
-        <button
-            className="btnHamburger"
-            onClick={onClickHandler}
-        >
-            <span></span>
-            <span></span>
-            <span></span>
-        </button>
-    )
+export function NavBar() {
+  const isDetail = useMatch('/detail/:pokecod');
+
+  return (
+    <nav className="site-nav" aria-label="Navegación principal">
+      <NavLink to="/" end className={isDetail ? 'active' : undefined}>
+        <Grid2X2 size={16} aria-hidden="true" /> Catálogo
+      </NavLink>
+      <NavLink to="/my-collection">
+        <Bookmark size={16} aria-hidden="true" /> Mi colección
+      </NavLink>
+    </nav>
+  );
 }

@@ -1,21 +1,23 @@
-import {useState, useCallback} from 'react';
+import { useState } from 'react';
 
-export const useLocalStorage = (keyName, defaultValue) => {
-    const [keyNameValue, setKeyNameValue] = useState(null);
-    if (keyNameValue === null) {
-        let tmp =JSON.parse(localStorage.getItem(keyName));
-        if (tmp === null) {
-            setKeyNameValue(defaultValue)
-        } else {
-            setKeyNameValue(tmp);
-        }
+export function useLocalStorage(key, fallback) {
+  const [value, setValue] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(key));
+      return Array.isArray(saved) ? saved : fallback;
+    } catch {
+      return fallback;
     }
-    const setWrapKeyNameValue = useCallback(
-        (value)=>{
-            localStorage.setItem(keyName, JSON.stringify(value));
-            setKeyNameValue(value);
-        }
-        , [localStorage, setKeyNameValue]
-    );
-    return [keyNameValue, setWrapKeyNameValue];
+  });
+
+  function save(next) {
+    setValue(next);
+    try {
+      localStorage.setItem(key, JSON.stringify(next));
+    } catch {
+      // The collection remains available in this view if storage is blocked.
+    }
+  }
+
+  return [value, save];
 }

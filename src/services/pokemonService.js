@@ -1,87 +1,66 @@
-import {useState, useEffect} from 'react';
-export const useGetPokemons = (page = 0, limit = 20) => {
-    const  [pokemonData, setPokemonData] = useState({
-        count:0,
-        results: []
-    })
-    const [isLoading, setIsLoading] = useState(false);
-    const [error, setError] = useState(null);
-    useEffect(
-        ()=>{
-            setIsLoading(true);
-            fetch(`https://pokeapi.co/api/v2/pokemon/?limit=${limit}&offset=${limit*page}`)
-            .then((response)=>{
-                if( response.status === 200) {
-                    return response.json();
-                } else {
-                    setError("Error al Cargar la Data Intente de Nuevo");
-                    setIsLoading(false);
-                }
-            }).then(
-                (jsonData)=>{
-                    setPokemonData(jsonData);
-                    setIsLoading(false);
-                }
-            ).catch(
-                (e)=>{
-                    console.error("useGetPokemon", e);
-                    setError("Ocurrio un error, intente de Nuevo.")
-                    setIsLoading(false);
-                }
-            )
+import { useEffect, useState } from 'react';
 
-        }, [page, limit, setPokemonData, setError, setIsLoading ]
-    );
+const api = 'https://pokeapi.co/api/v2/';
+const sprites = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/';
 
-    return {
-        pokemonData,
-        isLoading,
-        error
-    }
-}
-export const useGetPokemon = (pokemonCod) => {
-    const  [pokemonData, setPokemonData] = useState(null)
-    const [isLoading, setIsLoading] = useState(false);
-    const [error, setError] = useState(null);
-    useEffect(
-        ()=>{
-            setIsLoading(true);
-            fetch(`https://pokeapi.co/api/v2/pokemon/${pokemonCod}`)
-            .then((response)=>{
-                if( response.status === 200) {
-                    return response.json();
-                } else {
-                    setError("Error al Cargar la Data Intente de Nuevo");
-                    setIsLoading(false);
-                }
-            }).then(
-                (jsonData)=>{
-                    setPokemonData(jsonData);
-                    setIsLoading(false);
-                }
-            ).catch(
-                (e)=>{
-                    console.error("useGetPokemon", e);
-                    setError("Ocurrio un error, intente de Nuevo.")
-                    setIsLoading(false);
-                }
-            )
-
-        }, [pokemonCod, setPokemonData, setError, setIsLoading ]
-    );
-
-    return {
-        pokemonData,
-        isLoading,
-        error
-    }
+async function getPokemonApi(path, signal) {
+  const response = await fetch(api + path, { signal });
+  if (!response.ok) {
+    const message = response.status === 404
+      ? 'No encontré ese Pokémon. Revisá el nombre o número y probá de nuevo.'
+      : 'PokéAPI no respondió correctamente. Volvé a intentar en un momento.';
+    throw new Error(message);
+  }
+  return response.json();
 }
 
-export const getPokemonImg = ( url ) => {
-    let pokemonCod = url.split('/').splice(-2,1)[0] || ''
-    // https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/21.png
-    return [
-        pokemonCod,
-        `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pokemonCod}.png`
-    ];
+function usePokemonApi(path) {
+  const [result, setResult] = useState(null);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    if (!path) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+
+    getPokemonApi(path, signal)
+      .then(data => setResult({ path, attempt, data, error: null }))
+      .catch(error => {
+        if (signal.aborted) return;
+        const message = error instanceof TypeError
+          ? 'No se pudo conectar con PokéAPI. Revisá tu conexión e intentá de nuevo.'
+          : error.message;
+        setResult({ path, attempt, data: null, error: message });
+      });
+
+    return () => controller.abort();
+  }, [path, attempt]);
+
+  const current = result?.path === path && result.attempt === attempt ? result : null;
+  return {
+    data: current?.data,
+    error: current?.error,
+    isLoading: Boolean(path && !current),
+    retry: () => setAttempt(value => value + 1),
+  };
+}
+
+export function useGetPokemons(page = 0, limit = 20) {
+  const { data, ...status } = usePokemonApi('pokemon/?limit=' + limit + '&offset=' + limit * page);
+  return { pokemonData: data ?? { count: 0, results: [] }, ...status };
+}
+
+export function useGetPokemon(pokemonCod) {
+  const { data, ...status } = usePokemonApi('pokemon/' + encodeURIComponent(pokemonCod) + '/');
+  return { pokemonData: data, ...status };
+}
+
+export function useGetPokemonSpecies(speciesUrl) {
+  const path = speciesUrl?.startsWith(api) ? speciesUrl.slice(api.length) : null;
+  return usePokemonApi(path).data;
+}
+
+export function getPokemonImg(url) {
+  const code = url.split('/').filter(Boolean).at(-1);
+  return [code, sprites + code + '.png'];
 }

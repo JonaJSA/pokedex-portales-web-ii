@@ -1,20 +1,18 @@
-import { useLocalStorage } from "../services/localStorageServices"
-import { useNavigate } from "react-router"
+import { Link } from 'react-router';
+import { PokemonList } from '../components/PokemonList/PokemonList';
+import { useLocalStorage } from '../services/localStorageServices';
 
-import { PokemonList } from "../components/PokemonList/PokemonList"
-
-export const MyCollection = ()=> {
-    const [pokemonData,] = useLocalStorage("my_collection",[])
-    const navigate = useNavigate();
-    return(
-        <section className="max-w-6xl mx-auto p-4">
-            <h1 className="text-xl font-bold">My Collections</h1>
-            <PokemonList
-                pokemons={pokemonData}
-                onShowDetail={(pokecod)=>{
-                    navigate(`/detail/${pokecod}`)
-                }}
-            />
-        </section>
-    )
+export function MyCollection() {
+  const [pokemonData] = useLocalStorage('my_collection', []);
+  return (
+    <section className="shell list-page">
+      <h1>Mi colección</h1>
+      {pokemonData.length > 0
+        ? <PokemonList pokemons={pokemonData} />
+        : <div className="empty-state">
+            <p>Guardá Pokémon desde sus fichas para encontrarlos aquí.</p>
+            <Link className="button" to="/">Explorar catálogo</Link>
+          </div>}
+    </section>
+  );
 }

@@ -1,12 +1,15 @@
-# React + Vite
+# Pokédex · Archivo de campo
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Proyecto de Portales Web II de Jonathan Santamaría Ávila. La ficha muestra la ilustración oficial, la variante variocolor, los tipos, las medidas y las estadísticas que devuelve PokéAPI. El catálogo permite buscar por nombre o número y guardar fichas en la colección local.
 
-Currently, two official plugins are available:
+- [Ver ficha de Charizard en GitHub Pages](https://jonajsa.github.io/pokedex-portales-web-ii/#/detail/6)
+- [Pokédex de los sábados, base del profesor](https://github.com/obetancourthunicah/pokedex202501S)
+- [Ejercicios del período, incluida la consulta a PokéAPI con fetch](https://github.com/obetancourthunicah/pw2s_202603/blob/main/p1/pw2-sabados/src/data/pages/pokeApi.js)
+- [PokéAPI, fuente de datos e ilustraciones](https://pokeapi.co/)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Ejecución local
 
-## Expanding the ESLint configuration
+1. Ejecutá **npm ci**.
+2. Ejecutá **npm run dev** y abrí la URL que indica Vite.
 
-If you are developing a production application, we recommend using TypeScript and enable type-aware lint rules. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Para verificar el código y generar la versión de producción, ejecutá **npm run lint** y **npm run build**. El flujo de GitHub Actions publica el directorio **dist** en GitHub Pages.

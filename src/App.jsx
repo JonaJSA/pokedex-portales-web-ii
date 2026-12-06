@@ -1,26 +1,20 @@
-// Import vendor dependencies
-import {BrowserRouter, Routes, Route} from 'react-router';
-// Import Local Components
-import { DashBoard } from './pages/Dashboard'
-// Import Assets
-
-import { Layout } from './pages/Layout';
+import { HashRouter, Navigate, Route, Routes } from 'react-router';
+import { DashBoard } from './pages/Dashboard';
 import { Detail } from './pages/Detail';
+import { Layout } from './pages/Layout';
 import { MyCollection } from './pages/MyCollection';
-function App() {
 
+export default function App() {
   return (
-    <BrowserRouter basename={import.meta.env.BASE_URL}>
-    <Routes>
-      <Route element={<Layout/>}>
-        <Route path="/" element={<DashBoard/>} />
-        <Route path="/my-collection" element={<MyCollection />} />
-        <Route path="/about-me" element={<section>About Me</section>} />
-        <Route path="/detail/:pokecod" element={<Detail/>} />
-      </Route>
-    </Routes>
-    </BrowserRouter>
-  )
+    <HashRouter>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route index element={<DashBoard />} />
+          <Route path="detail/:pokecod" element={<Detail />} />
+          <Route path="my-collection" element={<MyCollection />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Route>
+      </Routes>
+    </HashRouter>
+  );
 }
-
-export default App

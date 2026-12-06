@@ -1,27 +1,17 @@
-import { useState } from 'react';
-import { NavBar, HamburgerBtn } from "./NavBar";
+import { Focus } from 'lucide-react';
+import { Link } from 'react-router';
+import { NavBar } from './NavBar';
 
-export const Header = (
-    {
-        title = "PokeDex 2025"
-    }
-)=>{
-    const [menuOpened, setMenuOpened] = useState(false);
-    return (
-        <header>
-            <HamburgerBtn onClickHandler={()=>setMenuOpened(!menuOpened)} />
-            <div>
-                <h1>{title}</h1>
-            </div>
-            <NavBar isOpen={menuOpened}/>
-        </header>
-    );
-}
-
-export const HeaderWithLogo = ()=>{
-    return (
-        <section className="drawer">
-            <Header />
-        </section>
-    )
+export function Header() {
+  return (
+    <header className="site-header">
+      <div className="shell header-inner">
+        <Link className="brand" to="/">
+          <span className="brand-mark"><Focus size={24} aria-hidden="true" /></span>
+          <span><strong>Pokédex</strong><small>Archivo de campo</small></span>
+        </Link>
+        <NavBar />
+      </div>
+    </header>
+  );
 }

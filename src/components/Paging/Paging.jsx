@@ -1,64 +1,17 @@
-import { useEffect, useRef } from "react";
-export const Paging = (
-    {
-        totalElements = 0,
-        limit = 10,
-        page = 1,
-        onPageChange = () => {},
-        onLimitChange = () => {}
-    }
-) => {
-    const totalPages = Math.ceil(totalElements / limit);
-    const pageInput = useRef(null);
-    useEffect(() => {
-        pageInput.current.value = page;
-    }
-    , [page, pageInput]);
-    return (
-        <section className="pagingHolder">
-            <section className="pagingParameters">
-                <select value={limit} onChange={(e) => onLimitChange(e.target.value)}>
-                    <option value="10">10</option>
-                    <option value="20">20</option>
-                    <option value="50">50</option>
-                    <option value="100">100</option>
-                </select>
-            </section>
-            <section className="pagingInfo">
-                <span>
-                    Mostrando Página
-                    <input
-                        ref={pageInput}
-                        type="number"
-                        min="1"
-                        max={totalPages}
-                        onChange={(e) => {
-                            if (e.target.value > 0 && e.target.value <= totalPages) {
-                                onPageChange(e.target.value)
-                            }
-                        }}
-                    />
-                    de Total {totalPages}
-                </span>
-            </section>
-            <section className="pagingNavigator">
-                <button
-                    onClick={() => {
-                        if (page > 1) {
-                            onPageChange(page - 1)
-                        }
-                    }
-                }
-                >Anterior</button>
-                <button
-                    onClick={() => {
-                        if (page < totalPages) {
-                            onPageChange(page + 1)
-                        }
-                    }
-                }
-                >Siguiente</button>
-            </section>
-        </section>
-    );
+export function Paging({ totalElements, limit, page, onPageChange, onLimitChange }) {
+  const totalPages = Math.ceil(totalElements / limit);
+  return (
+    <nav className="paging" aria-label="Paginación del catálogo">
+      <label>Por página
+        <select value={limit} onChange={event => onLimitChange(Number(event.target.value))}>
+          {[10, 20, 50, 100].map(size => <option key={size} value={size}>{size}</option>)}
+        </select>
+      </label>
+      <span>Página {page} de {totalPages}</span>
+      <div className="paging-buttons">
+        <button className="button" disabled={page <= 1} onClick={() => onPageChange(page - 1)}>Anterior</button>
+        <button className="button" disabled={page >= totalPages} onClick={() => onPageChange(page + 1)}>Siguiente</button>
+      </div>
+    </nav>
+  );
 }

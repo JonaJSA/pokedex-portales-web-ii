@@ -1,16 +1,16 @@
-import { Outlet } from "react-router"
+import { Outlet } from 'react-router';
+import { Header } from '../components/Header';
+import { Main } from '../components/Main';
 
-import { Header } from '../components/Header'
-import { Main } from '../components/Main'
-export const Layout = () => {
-    return (
-        <>
-            <Header
-                title="Pokedex V-202501"
-            />
-            <Main>
-                <Outlet />
-            </Main>
-        </>
-    )
+export function Layout() {
+  return (
+    <>
+      <Header />
+      <Main><Outlet /></Main>
+      <footer className="site-footer shell">
+        <span>Jonathan Santamaría Ávila · Portales Web II</span>
+        <a href="https://pokeapi.co/">Datos e ilustraciones de PokéAPI</a>
+      </footer>
+    </>
+  );
 }
